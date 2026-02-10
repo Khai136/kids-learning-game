@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belajar Sambil Main! 🎮</title>
+    <link rel="stylesheet" href="game-style.css">
+</head>
+<body>
+    
+    <!-- Background Animations -->
+    <div class="clouds">
+        <div class="cloud cloud1">☁️</div>
+        <div class="cloud cloud2">☁️</div>
+        <div class="cloud cloud3">☁️</div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="game-container">
+        
+        <!-- Home Screen -->
+        <div id="homeScreen" class="screen active">
+            <div class="welcome-box">
+                <h1 class="rainbow-text">🎮 Belajar Sambil Main! 🎮</h1>
+                <p class="subtitle">Pilih permainan favoritmu!</p>
+                
+                <div class="game-menu">
+                    <button class="menu-btn" onclick="startGame('letters')">
+                        <span class="btn-icon">🔤</span>
+                        <span class="btn-title">Kenali Huruf</span>
+                        <span class="btn-desc">A sampai Z</span>
+                    </button>
+                    
+                    <button class="menu-btn" onclick="startGame('numbers')">
+                        <span class="btn-icon">🔢</span>
+                        <span class="btn-title">Hitung Angka</span>
+                        <span class="btn-desc">1 sampai 10</span>
+                    </button>
+                    
+                    <button class="menu-btn" onclick="startGame('colors')">
+                        <span class="btn-icon">🎨</span>
+                        <span class="btn-title">Tebak Warna</span>
+                        <span class="btn-desc">Warna-warni!</span>
+                    </button>
+                </div>
+
+                <div class="stars-earned">
+                    <span class="star-icon">⭐</span>
+                    <span id="totalStars">0</span>
+                    <span> Bintang</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Letters Game -->
+        <div id="lettersGame" class="screen">
+            <div class="game-header">
+                <button class="back-btn" onclick="backToHome()">🏠 Kembali</button>
+                <div class="score">⭐ <span id="lettersScore">0</span></div>
+            </div>
+            
+            <h2 class="game-title">Huruf Apa Ini?</h2>
+            
+            <div class="question-box">
+                <div class="big-letter" id="currentLetter">A</div>
+                <div class="letter-image" id="letterImage">🍎</div>
+                <p class="image-label" id="imageLabel">Apel</p>
+            </div>
+            
+            <div class="options-grid">
+                <button class="option-btn" onclick="checkAnswer('letters', 0)">A</button>
+                <button class="option-btn" onclick="checkAnswer('letters', 1)">B</button>
+                <button class="option-btn" onclick="checkAnswer('letters', 2)">C</button>
+                <button class="option-btn" onclick="checkAnswer('letters', 3)">D</button>
+            </div>
+
+            <div class="feedback" id="lettersFeedback"></div>
+        </div>
+
+        <!-- Numbers Game -->
+        <div id="numbersGame" class="screen">
+            <div class="game-header">
+                <button class="back-btn" onclick="backToHome()">🏠 Kembali</button>
+                <div class="score">⭐ <span id="numbersScore">0</span></div>
+            </div>
+            
+            <h2 class="game-title">Ada Berapa?</h2>
+            
+            <div class="question-box">
+                <p class="question-text">Hitung jumlahnya!</p>
+                <div class="objects-container" id="objectsContainer">
+                    <!-- Objects will be generated here -->
+                </div>
+            </div>
+            
+            <div class="options-grid">
+                <button class="option-btn" onclick="checkAnswer('numbers', 0)">1</button>
+                <button class="option-btn" onclick="checkAnswer('numbers', 1)">2</button>
+                <button class="option-btn" onclick="checkAnswer('numbers', 2)">3</button>
+                <button class="option-btn" onclick="checkAnswer('numbers', 3)">4</button>
+            </div>
+
+            <div class="feedback" id="numbersFeedback"></div>
+        </div>
+
+        <!-- Colors Game -->
+        <div id="colorsGame" class="screen">
+            <div class="game-header">
+                <button class="back-btn" onclick="backToHome()">🏠 Kembali</button>
+                <div class="score">⭐ <span id="colorsScore">0</span></div>
+            </div>
+            
+            <h2 class="game-title">Warna Apa Ini?</h2>
+            
+            <div class="question-box">
+                <div class="color-box" id="colorBox"></div>
+                <p class="question-text">Pilih nama warna yang benar!</p>
+            </div>
+            
+            <div class="options-grid">
+                <button class="option-btn color-option" onclick="checkAnswer('colors', 0)">Merah</button>
+                <button class="option-btn color-option" onclick="checkAnswer('colors', 1)">Biru</button>
+                <button class="option-btn color-option" onclick="checkAnswer('colors', 2)">Kuning</button>
+                <button class="option-btn color-option" onclick="checkAnswer('colors', 3)">Hijau</button>
+            </div>
+
+            <div class="feedback" id="colorsFeedback"></div>
+        </div>
+
+        <!-- Celebration Modal -->
+        <div id="celebrationModal" class="modal">
+            <div class="modal-content">
+                <h2 class="celebration-title">🎉 HEBAT! 🎉</h2>
+                <p class="celebration-text">Kamu dapat</p>
+                <div class="star-big">⭐</div>
+                <button class="continue-btn" onclick="nextQuestion()">Lanjut! ➡️</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Sound Effects (optional - can be added later) -->
+    <audio id="correctSound" src=""></audio>
+    <audio id="wrongSound" src=""></audio>
+
+    <script src="game-script.js"></script>
+</body>
+</html>
