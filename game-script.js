@@ -1,4 +1,61 @@
-// Kids Educational Game - JavaScript Logic
+// Kids Educational Game - JavaScript Logic with Sounds
+
+// Audio Context for Sound Effects
+const AudioContext = window.AudioContext || window.webkitAudioContext;
+const audioContext = new AudioContext();
+
+// Sound Effects Functions
+function playCorrectSound() {
+    // Happy ascending notes
+    const frequencies = [523.25, 659.25, 783.99]; // C5, E5, G5
+    frequencies.forEach((freq, index) => {
+        setTimeout(() => {
+            playBeep(freq, 0.1, 0.3);
+        }, index * 100);
+    });
+}
+
+function playWrongSound() {
+    // Descending sad notes
+    playBeep(311.13, 0.3, 0.5); // E♭4
+}
+
+function playBeep(frequency, duration, volume = 0.3) {
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    
+    oscillator.frequency.value = frequency;
+    oscillator.type = 'sine';
+    
+    gainNode.gain.setValueAtTime(volume, audioContext.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+    
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + duration);
+}
+
+// Text-to-Speech Function
+function speak(text) {
+    // Check if browser supports speech synthesis
+    if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'id-ID'; // Indonesian
+        utterance.rate = 0.9; // Slightly slower for kids
+        utterance.pitch = 1.2; // Higher pitch for friendly voice
+        window.speechSynthesis.cancel(); // Cancel any ongoing speech
+        window.speechSynthesis.speak(utterance);
+    }
+}
+
+// Resume audio context on first user interaction
+document.addEventListener('click', function resumeAudio() {
+    if (audioContext.state === 'suspended') {
+        audioContext.resume();
+    }
+}, { once: true });
 
 // Game State
 let currentGame = '';
@@ -54,6 +111,18 @@ const colorsData = [
     { name: 'Coklat', hex: '#92400e' }
 ];
 
+// Encouraging phrases for correct answers
+const correctPhrases = [
+    'Hebat!', 'Pintar!', 'Benar!', 'Bagus sekali!', 
+    'Keren!', 'Mantap!', 'Wow!', 'Luar biasa!'
+];
+
+// Encouraging phrases for wrong answers
+const wrongPhrases = [
+    'Coba lagi ya!', 'Hampir benar!', 'Semangat!', 
+    'Jangan menyerah!', 'Ayo dicoba lagi!'
+];
+
 // Initialize
 document.addEventListener('DOMContentLoaded', function() {
     loadStars();
@@ -80,6 +149,9 @@ function updateStarsDisplay() {
 function startGame(gameType) {
     currentGame = gameType;
     
+    // Play click sound
+    playBeep(523.25, 0.1, 0.2);
+    
     // Hide home, show game
     document.getElementById('homeScreen').classList.remove('active');
     document.getElementById(gameType + 'Game').classList.add('active');
@@ -89,6 +161,9 @@ function startGame(gameType) {
 }
 
 function backToHome() {
+    // Play click sound
+    playBeep(392.00, 0.1, 0.2);
+    
     // Hide all games
     document.querySelectorAll('.screen').forEach(screen => {
         screen.classList.remove('active');
@@ -132,6 +207,9 @@ function generateLetterQuestion() {
     document.getElementById('currentLetter').textContent = correct.letter;
     document.getElementById('letterImage').textContent = correct.emoji;
     document.getElementById('imageLabel').textContent = correct.name;
+    
+    // Speak the question
+    speak(`Huruf ${correct.letter}. ${correct.name}`);
     
     // Generate options
     const options = [correct];
@@ -178,6 +256,9 @@ function generateNumberQuestion() {
         container.appendChild(obj);
     }
     
+    // Speak the question
+    speak(`Ada berapa? Hitung ya!`);
+    
     // Generate options
     const options = [count];
     while (options.length < 4) {
@@ -210,6 +291,9 @@ function generateColorQuestion() {
     
     // Display color
     document.getElementById('colorBox').style.backgroundColor = correct.hex;
+    
+    // Speak the question
+    speak(`Warna apa ini?`);
     
     // Generate options
     const options = [correct];
@@ -247,8 +331,17 @@ function checkAnswer(gameType, answerIndex) {
     if (answerIndex === correctAnswer) {
         // Correct answer
         clickedButton.classList.add('correct');
-        feedback.textContent = '🎉 Benar! Hebat!';
+        
+        // Random encouraging phrase
+        const phrase = correctPhrases[Math.floor(Math.random() * correctPhrases.length)];
+        feedback.textContent = `🎉 ${phrase}`;
         feedback.className = 'feedback correct';
+        
+        // Play success sound
+        playCorrectSound();
+        
+        // Speak encouragement
+        speak(phrase);
         
         // Add score
         scores[gameType]++;
@@ -269,13 +362,21 @@ function checkAnswer(gameType, answerIndex) {
         clickedButton.classList.add('wrong');
         optionButtons[correctAnswer].classList.add('correct');
         
-        feedback.textContent = '❌ Coba lagi ya!';
+        // Random encouraging phrase
+        const phrase = wrongPhrases[Math.floor(Math.random() * wrongPhrases.length)];
+        feedback.textContent = `❌ ${phrase}`;
         feedback.className = 'feedback wrong';
+        
+        // Play wrong sound
+        playWrongSound();
+        
+        // Speak encouragement
+        speak(phrase);
         
         // Try again after delay
         setTimeout(() => {
             generateQuestion(gameType);
-        }, 2000);
+        }, 2500);
     }
 }
 
@@ -283,6 +384,13 @@ function checkAnswer(gameType, answerIndex) {
 function showCelebration() {
     const modal = document.getElementById('celebrationModal');
     modal.classList.add('show');
+    
+    // Play celebration sound
+    setTimeout(() => playBeep(783.99, 0.2, 0.3), 0);
+    setTimeout(() => playBeep(1046.50, 0.3, 0.3), 200);
+    
+    // Speak celebration
+    speak('Yay! Hebat!');
 }
 
 function hideCelebration() {
@@ -291,6 +399,7 @@ function hideCelebration() {
 }
 
 function nextQuestion() {
+    playBeep(523.25, 0.1, 0.2);
     hideCelebration();
     generateQuestion(currentGame);
 }
